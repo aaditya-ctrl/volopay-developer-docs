@@ -3,62 +3,13 @@ info:
   title: Volopay API
   version: v1
   description: >
-    The Volopay API enables organizations to integrate with Volopay and automate
-    card requests, user management, project management, and location management.
+    Endpoint reference for the Volopay API.
 
 
-    ## Authentication
-
-
-    The Volopay API uses **OAuth2 Client Credentials** for authentication.
-    All requests (except the token endpoint itself) must include a Bearer token
-    in the `Authorization` header.
-
-
-    **Step 1 — Generate an OAuth access token**
-
-
-    Call the [Generate Access Token](#operation/apioauthtoken) endpoint with your
-    `client_id` and `client_secret` to obtain an `access_token`.
-
-
-    **Step 2 — Pass the Bearer token in the `Authorization` header**
-
-
-    Include the token on every subsequent request:
-
-
-    ```
-    Authorization: Bearer <access_token>
-    ```
-
-
-    Tokens expire after the number of seconds returned in `expires_in`
-    (typically 7200). Generate a new token when the current one expires.
-
-
-    ## Base URL
-
-
-    ```
-    https://main.apis.volopay.site
-    ```
-
-
-    ## Resources
-
-
-    - **Authentication** — generate OAuth2 access tokens
-    - **Card Requests** — submit virtual card requests
-    - **Users** — list users in your organization
-    - **Projects** — list projects and departments
-    - **Locations** — list locations
-
-
-    ## Support
-
-
-    For support contact: support@volopay.com
+    Onboarding — quick start, authentication guide, and support — lives in the
+    [Volopay Developer Platform](../index.html). This reference is generated
+    from the OpenAPI specification and documents endpoints, parameters,
+    request bodies, and responses only.
   contact:
     name: Volopay API Support
     email: support@volopay.com
@@ -143,7 +94,7 @@ paths:
           content:
             application/json:
               example:
-                access_token: wen0WO_p55k-dhdJRnB5FjaUNIVCflGMhL4LJDzxnt4
+                access_token: ACCESS_TOKEN
                 token_type: Bearer
                 expires_in: 7200
                 scope: user_access location_access
