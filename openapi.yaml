@@ -1,0 +1,818 @@
+openapi: 3.0.3
+info:
+  title: Volopay API
+  version: v1
+  description: >
+    The Volopay API enables organizations to integrate with Volopay and automate
+    card requests, user management, project management, and location management.
+
+
+    ## Authentication
+
+
+    The Volopay API uses **OAuth2 Client Credentials** for authentication.
+    All requests (except the token endpoint itself) must include a Bearer token
+    in the `Authorization` header.
+
+
+    **Step 1 — Generate an OAuth access token**
+
+
+    Call the [Generate Access Token](#operation/apioauthtoken) endpoint with your
+    `client_id` and `client_secret` to obtain an `access_token`.
+
+
+    **Step 2 — Pass the Bearer token in the `Authorization` header**
+
+
+    Include the token on every subsequent request:
+
+
+    ```
+    Authorization: Bearer <access_token>
+    ```
+
+
+    Tokens expire after the number of seconds returned in `expires_in`
+    (typically 7200). Generate a new token when the current one expires.
+
+
+    ## Base URL
+
+
+    ```
+    https://main.apis.volopay.site
+    ```
+
+
+    ## Resources
+
+
+    - **Authentication** — generate OAuth2 access tokens
+    - **Card Requests** — submit virtual card requests
+    - **Users** — list users in your organization
+    - **Projects** — list projects and departments
+    - **Locations** — list locations
+
+
+    ## Support
+
+
+    For support contact: support@volopay.com
+  contact:
+    name: Volopay API Support
+    email: support@volopay.com
+servers:
+  - url: https://main.apis.volopay.site
+tags:
+  - name: Authentication
+    description: OAuth authentication endpoints
+  - name: Card Requests
+    description: Card request management
+  - name: Users
+    description: User directory endpoints
+  - name: Projects
+    description: Project directory endpoints
+  - name: Locations
+    description: Location directory endpoints
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        OAuth2 access token obtained from the Generate Access Token endpoint.
+        Pass it as `Authorization: Bearer <access_token>`.
+security:
+  - BearerAuth: []
+paths:
+  /api/oauth/token:
+    post:
+      tags:
+        - Authentication
+      summary: Generate Access Token
+      description: >
+        Generates an OAuth2 access token using the Client Credentials grant.
+        Send your `client_id` and `client_secret` to receive an `access_token`
+        that must be passed as a Bearer token on all other requests.
+        This endpoint does not require an existing access token.
+      operationId: apioauthtoken
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              grant_type: client_credentials
+              client_id: YOUR_CLIENT_ID
+              client_secret: YOUR_CLIENT_SECRET
+              scope: user_access location_access
+      responses:
+        '200':
+          description: Access token generated successfully.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            ETag:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example:
+                access_token: wen0WO_p55k-dhdJRnB5FjaUNIVCflGMhL4LJDzxnt4
+                token_type: Bearer
+                expires_in: 7200
+                scope: user_access location_access
+                created_at: 1773953695
+        '401':
+          description: >
+            Invalid client credentials. The `client_id` or `client_secret` is
+            wrong, missing, or uses an unsupported authentication method.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example:
+                error: invalid_client
+                error_description: >-
+                  Client authentication failed due to unknown client, no client
+                  authentication included, or unsupported authentication method.
+  /api/v3/integrations/card_requests:
+    post:
+      tags:
+        - Card Requests
+      summary: Create Card Request
+      description: >
+        Creates a new virtual card request. Submit the card details, amount,
+        budget type, currency, owning project, requester, and the users who
+        should have access. Requires a valid Bearer token.
+      operationId: apiv3integrationscard_requests
+      parameters:
+        - name: account
+          in: header
+          schema:
+            type: string
+          example: string
+          description: Client subdomain.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              type: VirtualCardRequest
+              card_name: Amazon
+              amount: 1000
+              budget_type: monthly
+              currency: SGD
+              project_id: 3
+              reason: Amazon
+              requester_id: 1
+              expiry: string
+              user_ids:
+                - 2
+      responses:
+        '200':
+          description: Card request submitted successfully.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            ETag:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example:
+                title: Card request has been submitted successfully.
+                type: success
+        '401':
+          description: >
+            Unauthorized. The Bearer token is missing, invalid, or expired.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example: {}
+        '422':
+          description: >
+            Unprocessable entity. The card request type is invalid or
+            unsupported.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example:
+                title: Invalid card request type.
+                type: error
+  /api/v3/integrations/users:
+    get:
+      tags:
+        - Users
+      summary: List Users
+      description: >
+        Returns a paginated list of users in your organization. Supports
+        searching, sorting, and filtering by status, role, and location.
+        Requires a valid Bearer token.
+      operationId: apiv3integrationsusers
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: string
+          example: '8854'
+          description: Page number for pagination
+        - name: limit
+          in: query
+          schema:
+            type: string
+          example: '8854'
+          description: Number of records per page
+        - name: q
+          in: query
+          schema:
+            type: string
+          example: string
+          description: Search query (matches name, email)
+        - name: sort_column
+          in: query
+          schema:
+            type: string
+          example: string
+          description: Column to sort by
+        - name: sort_direction
+          in: query
+          schema:
+            type: string
+          example: string
+          description: Sort direction (asc, desc)
+        - name: status
+          in: query
+          schema:
+            type: string
+          example: string,string
+          description: Filter by status (active, blocked, invited)
+        - name: role
+          in: query
+          schema:
+            type: string
+          example: string,string
+          description: Filter by role
+        - name: location
+          in: query
+          schema:
+            type: string
+          example: 4738,2626
+          description: Filter by location IDs
+        - name: account
+          in: header
+          schema:
+            type: string
+          example: string
+          description: Client subdomain.
+      responses:
+        '200':
+          description: A paginated list of users.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            ETag:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example:
+                list:
+                  - id: 7
+                    avatarUrl: ''
+                    displayName: Salley Bayer
+                    email: dillon@moore.test
+                    status: active
+                    invitationSentAt: '2026-03-18T04:54:53.805+08:00'
+                    invitationAcceptedAt: '2026-03-19T16:54:53.805+08:00'
+                    invitationMode: email
+                    colorCode: 61,193,211
+                    physicalCardStatus: ''
+                    virtualCards: 0
+                    departmentName: Ashley Renner181
+                    locationName: ''
+                    role:
+                      - Admin
+                    invitedBy:
+                      displayName: '-'
+                    totalSpend: 0
+                  - id: 8
+                    avatarUrl: ''
+                    displayName: Sadie Reilly
+                    email: maria@walsh-rempel.test
+                    status: active
+                    invitationSentAt: '2026-03-18T04:54:53.908+08:00'
+                    invitationAcceptedAt: '2026-03-19T16:54:53.908+08:00'
+                    invitationMode: email
+                    colorCode: 111,30,81
+                    physicalCardStatus: ''
+                    virtualCards: 0
+                    departmentName: Bud Heidenreich255
+                    locationName: ''
+                    role:
+                      - Member
+                    invitedBy:
+                      displayName: '-'
+                    totalSpend: 0
+                total: 2
+                page: 1
+                limit: 20
+        '401':
+          description: >
+            Unauthorized. The Bearer token is missing, invalid, or expired, or
+            the user is not authorized to perform this action.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example:
+                error: User is not authorized to perform this action
+                status: 401
+                message: User is not authorized to perform this action
+                messages:
+                  - User is not authorized to perform this action
+                code: 401
+  /api/v3/integrations/projects:
+    get:
+      tags:
+        - Projects
+      summary: List Projects
+      description: >
+        Returns a paginated list of projects (or departments) in your
+        organization. Supports searching, sorting, and toggling between
+        projects and departments. Requires a valid Bearer token.
+      operationId: apiv3integrationsprojects
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: string
+          example: '8854'
+          description: Page number for pagination
+        - name: limit
+          in: query
+          schema:
+            type: string
+          example: '8854'
+          description: Number of records per page
+        - name: q
+          in: query
+          schema:
+            type: string
+          example: string
+          description: Search query (matches project/department name)
+        - name: sort_column
+          in: query
+          schema:
+            type: string
+          example: string
+          description: Column to sort by
+        - name: sort_direction
+          in: query
+          schema:
+            type: string
+          example: string
+          description: Sort direction (asc, desc)
+        - name: department
+          in: query
+          schema:
+            type: string
+          example: 'true'
+          description: Set to true to return departments instead of projects
+        - name: show_both
+          in: query
+          schema:
+            type: string
+          example: 'true'
+          description: Set to true to return both projects and departments
+        - name: account
+          in: header
+          schema:
+            type: string
+          example: string
+          description: Client subdomain.
+      responses:
+        '200':
+          description: A paginated list of projects.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            ETag:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example:
+                list:
+                  - id: 19
+                    name: Kami Reinger973
+                    createdAt: '2026-03-20T04:54:54.519+08:00'
+                    updatedAt: '2026-03-20T04:54:54.519+08:00'
+                    startDate: ''
+                    endDate: ''
+                    budgets: []
+                    managerCount: 0
+                    people:
+                      displayName: null
+                      count: 0
+                      avatar: null
+                      colorCode: null
+                    currentSpends: 0
+                    previousSpends: 0
+                    percentChange: ''
+                  - id: 22
+                    name: Pres. Marcia Stamm209
+                    createdAt: '2026-03-20T04:54:54.663+08:00'
+                    updatedAt: '2026-03-20T04:54:54.663+08:00'
+                    startDate: ''
+                    endDate: ''
+                    budgets: []
+                    managerCount: 0
+                    people:
+                      displayName: null
+                      count: 0
+                      avatar: null
+                      colorCode: null
+                    currentSpends: 0
+                    previousSpends: 0
+                    percentChange: ''
+                total: 2
+                page: 1
+                limit: 20
+        '401':
+          description: >
+            Unauthorized. The Bearer token is missing, invalid, or expired, or
+            the user is not authorized to perform this action.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example:
+                error: User is not authorized to perform this action
+                status: 401
+                message: User is not authorized to perform this action
+                messages:
+                  - User is not authorized to perform this action
+                code: 401
+  /api/v3/integrations/locations:
+    get:
+      tags:
+        - Locations
+      summary: List Locations
+      description: >
+        Returns a paginated list of locations in your organization. Supports
+        searching and sorting. Requires a valid Bearer token.
+      operationId: apiv3integrationslocations
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: string
+          example: '8854'
+          description: Page number for pagination
+        - name: limit
+          in: query
+          schema:
+            type: string
+          example: '8854'
+          description: Number of records per page
+        - name: q
+          in: query
+          schema:
+            type: string
+          example: string
+          description: Search query (matches location name)
+        - name: sort_column
+          in: query
+          schema:
+            type: string
+          example: string
+          description: Column to sort by
+        - name: sort_direction
+          in: query
+          schema:
+            type: string
+          example: string
+          description: Sort direction (asc, desc)
+        - name: account
+          in: header
+          schema:
+            type: string
+          example: string
+          description: Client subdomain.
+      responses:
+        '200':
+          description: A paginated list of locations.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            ETag:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example:
+                list:
+                  - id: 2
+                    name: India
+                    status: active
+                    currency: SGD
+                    members: 0
+                    people:
+                      displayName: null
+                      count: 0
+                      avatar: null
+                      colorCode: null
+                  - id: 1
+                    name: Singapore
+                    status: active
+                    currency: SGD
+                    members: 0
+                    people:
+                      displayName: null
+                      count: 0
+                      avatar: null
+                      colorCode: null
+                total: 2
+                page: 1
+                limit: 20
+        '401':
+          description: >
+            Unauthorized. The Bearer token is missing, invalid, or expired, or
+            the user is not authorized to perform this action.
+          headers:
+            X-Frame-Options:
+              schema:
+                type: string
+              example: string
+            Cache-Control:
+              schema:
+                type: string
+              example: string
+            X-Request-Id:
+              schema:
+                type: string
+              example: string
+            X-Runtime:
+              schema:
+                type: string
+              example: string
+            vary:
+              schema:
+                type: string
+              example: string
+            Content-Length:
+              schema:
+                type: string
+              example: string
+          content:
+            application/json:
+              example:
+                error: User is not authorized to perform this action
+                status: 401
+                message: User is not authorized to perform this action
+                messages:
+                  - User is not authorized to perform this action
+                code: 401
